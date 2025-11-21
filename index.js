@@ -1,28 +1,32 @@
 const fs = require("fs");
 
-const INPUT_FILE = process.argv[2] || "input.json";
+// Choose input file (default: input.json)
+const SOURCE = process.argv[2] || "input.json";
 
-// Read JSON
-let raw = fs.readFileSync(INPUT_FILE);
-let data = JSON.parse(raw);
+// Load JSON content
+const fileContent = fs.readFileSync(SOURCE);
+const jsonData = JSON.parse(fileContent);
 
-// Convert base-N string to BigInt
-function convert(value, base) {
-    let result = 0n;
-    base = BigInt(base);
+// Function: convert base-N string → BigInt
+function toBigInt(val, baseNum) {
+    let total = 0n;
+    let bigBase = BigInt(baseNum);
 
-    for (let ch of value.toLowerCase()) {
-        let digit = (ch >= '0' && ch <= '9')
-            ? BigInt(ch.charCodeAt(0) - 48)
-            : BigInt(ch.charCodeAt(0) - 87);
+    for (let c of val.toLowerCase()) {
+        let d = (c >= "0" && c <= "9")
+            ? BigInt(c.charCodeAt(0) - 48)
+            : BigInt(c.charCodeAt(0) - 87); // a → 10, b → 11, etc.
 
-        result = result * base + digit;
+        total = total * bigBase + d;
     }
-    return result;
+
+    return total;
 }
 
-// Constant term C is Y at x = 1
-let firstPoint = data["1"];
-let C = convert(firstPoint.value, parseInt(firstPoint.base));
+// Extract the root at x = 1 (constant term)
+const rootOne = jsonData["1"];
+const baseValue = parseInt(rootOne.base);
+const constantTerm = toBigInt(rootOne.value, baseValue);
 
-console.log(String(C));
+// Print result
+console.log(String(constantTerm));
